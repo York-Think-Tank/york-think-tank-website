@@ -21,7 +21,11 @@
 
 <Header />
 <About data={data.aboutPage} strapiUrl={data.strapiUrl} />
-<Committee members={data.committeeMembers} strapiUrl={data.strapiUrl} />
+<Committee
+    members={data.committeeMembers}
+    subcommittee={data.subcommitteeMembers}
+    strapiUrl={data.strapiUrl}
+/>
 <Projects projects={data.projects} strapiUrl={data.strapiUrl} />
 <JournalsForums
     journals={data.journals}
