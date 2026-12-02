@@ -45,6 +45,20 @@
         }
       }
     },
+    "subcommittee": {
+      "type": "boolean",
+      "default": false,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "current_or_past_committee"
+            },
+            "Current"
+          ]
+        }
+      }
+    },
     "past_comittee_position": {
       "type": "string",
       "conditions": {
