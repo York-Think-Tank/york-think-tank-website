@@ -3,6 +3,8 @@
     import About from '$lib/sections/about.svelte';
     import Committee from '$lib/sections/committee.svelte';
     import Projects from '$lib/sections/projects.svelte';
+    import Papers from '$lib/sections/papers.svelte';
+    import News from '$lib/sections/news.svelte';
     import JournalsForums from '$lib/sections/journals-forums.svelte';
     import Events from '$lib/sections/events.svelte';
     import Contact from '$lib/sections/contact.svelte';
@@ -27,6 +29,8 @@
     strapiUrl={data.strapiUrl}
 />
 <Projects projects={data.projects} strapiUrl={data.strapiUrl} />
+<Papers papers={data.papers} strapiUrl={data.strapiUrl} />
+<News videos={data.newsSection.videos} channelUrl={data.newsSection.channelUrl} />
 <JournalsForums
     journals={data.journals}
     forumPosts={data.forumPosts}

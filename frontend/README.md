@@ -23,6 +23,12 @@ All Strapi access goes through [src/lib/server/strapi.ts](src/lib/server/strapi.
 
 `+page.server.ts` load functions call `strapi('endpoint?...')` and hand results to section components.
 
+The Civitas News section uses the YouTube Data API through [src/lib/server/youtube.ts](src/lib/server/youtube.ts):
+
+- `YOUTUBE_API_KEY` - Google Cloud key with YouTube Data API v3 enabled
+
+Channel is set in Strapi under Civitas News Section. Results are cached in memory for 15 minutes so traffic can't burn the daily quota, and square or vertical videos are skipped to drop Shorts. Without the key or channel the section shows a placeholder.
+
 ## Conventions
 
 - Section components always render, even with no CMS data. Use fallbacks (`?? []`, optional chaining) instead of gating whole sections behind `{#if data}`. A fresh deploy has an empty CMS and the site still has to look presentable.
