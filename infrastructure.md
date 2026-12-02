@@ -66,6 +66,7 @@ Everything configurable lives in a single `.env` in the repo clone on the server
 - `DATABASE_NAME`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_CLIENT`, `DATABASE_HOST` for Postgres
 - `APP_KEYS`, `API_TOKEN_SALT`, `ADMIN_JWT_SECRET`, `TRANSFER_TOKEN_SALT`, `JWT_SECRET`, `ENCRYPTION_KEY` for Strapi, generated fresh for prod with `openssl rand -base64 32`
 - `STRAPI_URL` and `STRAPI_READ_API_KEY` for the frontend. The token is a read-only API token created in the Strapi admin
+- `YOUTUBE_API_KEY` for the homepage Civitas News section, an API key from a Google Cloud project with YouTube Data API v3 enabled. If it's empty the section shows a placeholder
 - `SITE_DOMAIN` and `CMS_DOMAIN` for nginx routing
 - `TUNNEL_TOKEN` for the Cloudflare Tunnel. The hostnames themselves are set in the Cloudflare dashboard under Networking → Tunnels → `ytt` → Routes, both pointing at `http://nginx:80`
 - `BACKUP_REPOSITORY`, `BACKUP_PASSWORD`, `BACKUP_B2_KEY_ID` and `BACKUP_B2_APPLICATION_KEY` for backups. If they're empty the site still runs, it just doesn't back up
