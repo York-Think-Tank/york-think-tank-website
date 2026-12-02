@@ -8,10 +8,13 @@ export async function load({ params, url }) {
     const back = backParam?.startsWith('/') && !backParam.startsWith('//') ? backParam : null;
     const byContributor = `filters[contributors][documentId][$eq]=${params.id}`;
     // The contributor plus their work in each collection, for the contributions area
-    const [contributor, projects, journals, forumPosts] = await Promise.all([
+    const [contributor, projects, papers, journals, forumPosts] = await Promise.all([
         strapi(`ytt-contributors/${params.id}?populate=photo`),
         strapi(
             `civitas-policy-projects?${byContributor}&populate[pdf]=true&populate[cover_image]=true&populate[contributors]=true&sort=createdAt:desc`
+        ),
+        strapi(
+            `civitas-papers?${byContributor}&populate[pdf]=true&populate[cover_image]=true&populate[contributors]=true&sort=createdAt:desc`
         ),
         strapi(
             `civitas-journals?${byContributor}&populate[pdf]=true&populate[contributors]=true&sort=publication_date:desc`
@@ -26,6 +29,7 @@ export async function load({ params, url }) {
     return {
         contributor,
         projects: projects ?? [],
+        papers: papers ?? [],
         journals: journals ?? [],
         forumPosts: forumPosts ?? [],
         back,

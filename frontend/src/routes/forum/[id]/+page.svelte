@@ -88,7 +88,7 @@
         return c.current_or_past_committee === 'Current'
             ? c.current_committee_position
             : c.current_or_past_committee === 'Past'
-              ? `Former ${c.past_comittee_position ?? 'Committee Member'}`
+              ? `Former ${c.past_comittee_position ?? (c.subcommittee ? 'Subcommittee Member' : 'Committee Member')}`
               : null;
     }
 </script>

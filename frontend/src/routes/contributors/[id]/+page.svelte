@@ -30,18 +30,25 @@
         contributor.current_or_past_committee === 'Current'
             ? contributor.current_committee_position
             : contributor.current_or_past_committee === 'Past'
-              ? `Former ${contributor.past_comittee_position ?? 'Committee Member'}`
+              ? `Former ${contributor.past_comittee_position ?? (contributor.subcommittee ? 'Subcommittee Member' : 'Committee Member')}`
               : null
     );
 
-    // All three collections are equal citizens of one feed, newest first. Projects and
+    // All four collections are equal citizens of one feed, newest first. Projects, papers and
     // journals open their PDF; forum posts open their reading page. Journals have no
     // cover_image field, so their cards render the typographic journalCover snippet
-    type Kind = 'Policy Project' | 'Forum' | 'Journal';
+    type Kind = 'Policy Project' | 'Paper' | 'Forum' | 'Journal';
     const feed = $derived(
         [
             ...data.projects.map((item: any) => ({
                 kind: 'Policy Project' as Kind,
+                item,
+                href: `${strapiUrl}${item.pdf?.url}`,
+                external: true,
+                date: item.publishedAt ?? item.createdAt
+            })),
+            ...data.papers.map((item: any) => ({
+                kind: 'Paper' as Kind,
                 item,
                 href: `${strapiUrl}${item.pdf?.url}`,
                 external: true,
@@ -70,6 +77,12 @@
             pill: 'Policy Projects',
             stat: data.projects.length === 1 ? 'Policy Project' : 'Policy Projects',
             count: data.projects.length
+        },
+        {
+            id: 'Paper' as Kind,
+            pill: 'Papers',
+            stat: data.papers.length === 1 ? 'Paper' : 'Papers',
+            count: data.papers.length
         },
         {
             id: 'Forum' as Kind,
@@ -221,30 +234,30 @@
                 </div>
             </div>
 
-            <!--Stat strip: one tile per collection; live tiles jump to the contributions
-                feed pre-filtered to their kind, empty ones sit dimmed-->
-            <div
-                class="mt-10 md:mt-12 border-t-2 border-[#9a0002]/10 pt-5 flex justify-center md:justify-start divide-x-2 divide-[#9a0002]/10"
-            >
-                {#each kindCounts as kind}
-                    <button
-                        type="button"
-                        onclick={() => jumpTo(kind.id)}
-                        disabled={!kind.count}
-                        class="px-5 md:px-8 md:first:pl-0 text-center md:text-left {kind.count
-                            ? 'cursor-pointer group'
-                            : 'opacity-40 cursor-default'}"
-                    >
-                        <span class="block text-3xl md:text-4xl font-black text-[#9a0002]">
-                            {kind.count}
-                        </span>
-                        <span
-                            class="block mt-1 text-[10px] md:text-xs font-black uppercase tracking-widest text-[#9a0002]/60 underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-[#febd59] transition"
+            <!--One tile per collection, live ones jump to the feed pre-filtered to their kind and empty ones sit dimmed.
+                Equal columns sized to the widest label keep the gaps even, and -ml-8 lines the first number up with the photo-->
+            <div class="mt-10 md:mt-12 border-t-2 border-[#9a0002]/10 pt-5">
+                <div class="grid grid-cols-4 w-full md:w-fit md:-ml-8 divide-x-2 divide-[#9a0002]/10">
+                    {#each kindCounts as kind}
+                        <button
+                            type="button"
+                            onclick={() => jumpTo(kind.id)}
+                            disabled={!kind.count}
+                            class="px-2 sm:px-5 md:px-8 text-center md:text-left {kind.count
+                                ? 'cursor-pointer group'
+                                : 'opacity-40 cursor-default'}"
                         >
-                            {kind.stat}
-                        </span>
-                    </button>
-                {/each}
+                            <span class="block text-3xl md:text-4xl font-black text-[#9a0002]">
+                                {kind.count}
+                            </span>
+                            <span
+                                class="block mt-1 text-[10px] md:text-xs font-black uppercase tracking-widest text-[#9a0002]/60 underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-[#febd59] transition"
+                            >
+                                {kind.stat}
+                            </span>
+                        </button>
+                    {/each}
+                </div>
             </div>
         </div>
     </header>
