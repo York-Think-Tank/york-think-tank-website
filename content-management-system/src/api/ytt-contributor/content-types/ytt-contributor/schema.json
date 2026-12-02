@@ -34,6 +34,7 @@
     },
     "current_committee_position": {
       "type": "string",
+      "required": true,
       "conditions": {
         "visible": {
           "==": [
@@ -51,6 +52,7 @@
     },
     "past_comittee_position": {
       "type": "string",
+      "required": true,
       "conditions": {
         "visible": {
           "==": [

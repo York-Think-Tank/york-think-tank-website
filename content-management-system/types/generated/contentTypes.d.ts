@@ -756,7 +756,8 @@ export interface ApiYttContributorYttContributor
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    current_committee_position: Schema.Attribute.String;
+    current_committee_position: Schema.Attribute.String &
+      Schema.Attribute.Required;
     current_or_past_committee: Schema.Attribute.Enumeration<
       ['Current', 'Past']
     >;
@@ -767,7 +768,7 @@ export interface ApiYttContributorYttContributor
     > &
       Schema.Attribute.Private;
     name: Schema.Attribute.String & Schema.Attribute.Required;
-    past_comittee_position: Schema.Attribute.String;
+    past_comittee_position: Schema.Attribute.String & Schema.Attribute.Required;
     photo: Schema.Attribute.Media<'images'>;
     publishedAt: Schema.Attribute.DateTime;
     subcommittee: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
