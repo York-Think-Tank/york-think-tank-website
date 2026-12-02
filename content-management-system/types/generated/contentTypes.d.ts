@@ -582,6 +582,41 @@ export interface ApiCivitasJournalCivitasJournal
   };
 }
 
+export interface ApiCivitasPaperCivitasPaper
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'civitas_papers';
+  info: {
+    displayName: 'Civitas Paper';
+    pluralName: 'civitas-papers';
+    singularName: 'civitas-paper';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    contributors: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::ytt-contributor.ytt-contributor'
+    >;
+    cover_image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::civitas-paper.civitas-paper'
+    > &
+      Schema.Attribute.Private;
+    pdf: Schema.Attribute.Media<'files'> & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiCivitasPolicyProjectCivitasPolicyProject
   extends Struct.CollectionTypeSchema {
   collectionName: 'civitas_policy_projects';
@@ -677,6 +712,34 @@ export interface ApiFooterSectionFooterSection extends Struct.SingleTypeSchema {
   };
 }
 
+export interface ApiVideosSectionVideosSection extends Struct.SingleTypeSchema {
+  collectionName: 'videos_sections';
+  info: {
+    displayName: 'Civitas News Section';
+    pluralName: 'videos-sections';
+    singularName: 'videos-section';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::videos-section.videos-section'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    youtube_channel: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
 export interface ApiYttContributorYttContributor
   extends Struct.CollectionTypeSchema {
   collectionName: 'ytt_members';
@@ -707,6 +770,7 @@ export interface ApiYttContributorYttContributor
     past_comittee_position: Schema.Attribute.String;
     photo: Schema.Attribute.Media<'images'>;
     publishedAt: Schema.Attribute.DateTime;
+    subcommittee: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1285,9 +1349,11 @@ declare module '@strapi/strapi' {
       'api::about-section.about-section': ApiAboutSectionAboutSection;
       'api::civitas-forum-post.civitas-forum-post': ApiCivitasForumPostCivitasForumPost;
       'api::civitas-journal.civitas-journal': ApiCivitasJournalCivitasJournal;
+      'api::civitas-paper.civitas-paper': ApiCivitasPaperCivitasPaper;
       'api::civitas-policy-project.civitas-policy-project': ApiCivitasPolicyProjectCivitasPolicyProject;
       'api::contact-section.contact-section': ApiContactSectionContactSection;
       'api::footer-section.footer-section': ApiFooterSectionFooterSection;
+      'api::videos-section.videos-section': ApiVideosSectionVideosSection;
       'api::ytt-contributor.ytt-contributor': ApiYttContributorYttContributor;
       'api::ytt-event.ytt-event': ApiYttEventYttEvent;
       'plugin::content-releases.release': PluginContentReleasesRelease;

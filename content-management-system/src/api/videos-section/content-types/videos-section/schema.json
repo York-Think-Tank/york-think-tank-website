@@ -1,0 +1,19 @@
+{
+  "kind": "singleType",
+  "collectionName": "videos_sections",
+  "info": {
+    "singularName": "videos-section",
+    "pluralName": "videos-sections",
+    "displayName": "Civitas News Section"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "youtube_channel": {
+      "type": "string",
+      "required": true
+    }
+  }
+}
