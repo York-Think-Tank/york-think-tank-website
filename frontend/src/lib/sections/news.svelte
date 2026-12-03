@@ -57,11 +57,10 @@
                 </div>
             </div>
 
-            <div class="flex flex-col bg-white rounded-lg shadow-md border-4 border-[#febd59] p-4 md:p-6">
+            <div class="bg-white rounded-lg shadow-md border-4 border-[#febd59] p-4 md:p-6">
                 <h3 class="text-2xl md:text-3xl font-black text-[#9a0002] mb-4 md:mb-6">Latest uploads</h3>
-                <!--Two columns while the rail sits under the player, and beside it the items spread down
-                    to the player's height so the card has no empty tail-->
-                <ul class="grid md:grid-cols-2 xl:flex xl:flex-col xl:justify-between xl:flex-1 gap-4 md:gap-5">
+                <!--Two columns while the rail sits under the player, one beside it where five rows fill the player's height-->
+                <ul class="grid md:grid-cols-2 xl:grid-cols-1 gap-4 md:gap-5">
                     {#each videos as video}
                         {@const playing = video.id === current.id}
                         <li>

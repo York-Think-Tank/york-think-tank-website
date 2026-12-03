@@ -37,7 +37,7 @@ export async function load() {
         strapi('videos-section').then(async (section) => {
             const channel: string | undefined = section?.youtube_channel;
             return channel
-                ? { channelUrl: channelUrl(channel), videos: await latestVideos(channel, 4) }
+                ? { channelUrl: channelUrl(channel), videos: await latestVideos(channel, 5) }
                 : { channelUrl: null, videos: [] };
         })
     ]);
