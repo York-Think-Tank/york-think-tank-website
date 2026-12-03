@@ -1,85 +1,59 @@
 import { env } from '$env/dynamic/private';
 
-const API = 'https://www.googleapis.com/youtube/v3';
-// One 3-unit refresh per 15 minutes caps usage at 288 of the 10,000 free daily units however busy the site gets
+// A refresh costs 3 of the 10,000 free daily quota units, so one every 15 minutes stays under 300 however busy the site gets
 const TTL = 15 * 60 * 1000;
 
 type Video = { id: string; title: string; published: string; thumbnail: string };
 
-let channel = '';
-let videos: Video[] = [];
-let checkedAt = 0;
-let refreshing: Promise<void> | null = null;
-
-// Editors may type a handle, paste a channel link, or paste a UC channel ID
+// Editors may type a handle like @YorkThinkTank, paste a channel link, or paste a UC channel ID
 function parse(input: string) {
     const id = input.match(/UC[\w-]{22}/)?.[0];
     const handle = input.match(/@([\w.-]+)/)?.[1] ?? input.trim();
     return id
         ? { query: `id=${id}`, url: `https://www.youtube.com/channel/${id}` }
-        : {
-              query: `forHandle=${encodeURIComponent(handle)}`,
-              url: `https://www.youtube.com/@${handle}`
-          };
+        : { query: `forHandle=${encodeURIComponent(handle)}`, url: `https://www.youtube.com/@${handle}` };
 }
 
 export function channelUrl(input: string) {
     return parse(input).url;
 }
 
-async function api(path: string) {
-    const res = await fetch(`${API}/${path}&key=${env.YOUTUBE_API_KEY}`, {
+async function youtube(path: string) {
+    const res = await fetch(`https://www.googleapis.com/youtube/v3/${path}&key=${env.YOUTUBE_API_KEY}`, {
         signal: AbortSignal.timeout(3000)
     });
     if (!res.ok) throw new Error(`YouTube API ${res.status}`);
     return res.json();
 }
 
-// Shorts must be square or vertical, and maxWidth makes the API size each player to its video's shape,
-// so anything not wider than tall is dropped and a failed refresh keeps the last good list
-async function refresh(input: string) {
-    try {
-        const found = await api(`channels?part=contentDetails&${parse(input).query}`);
-        const uploads = found.items[0].contentDetails.relatedPlaylists.uploads;
-        const playlist = await api(
-            `playlistItems?part=contentDetails&playlistId=${uploads}&maxResults=15`
-        );
-        const ids: string[] = playlist.items.map((item: any) => item.contentDetails.videoId);
-        const details = await api(`videos?part=snippet,player&maxWidth=640&id=${ids.join(',')}`);
-        const byId = new Map<string, any>(details.items.map((v: any) => [v.id, v]));
-        const latest = ids
-            .map((id) => byId.get(id))
-            .filter((v) => v && !(Number(v.player.embedHeight) >= Number(v.player.embedWidth)))
-            .map((v) => ({
-                id: v.id,
-                title: v.snippet.title,
-                published: v.snippet.publishedAt,
-                thumbnail: v.snippet.thumbnails.medium.url
-            }));
-        if (input === channel) videos = latest;
-    } catch {
-        return;
-    } finally {
-        if (input === channel) checkedAt = Date.now();
-    }
+// Newest first, keeping Shorts and videos alike when "news" is in the title or description, case ignored.
+// Scans the newest 50 uploads, the most one call returns, so news videos among other uploads still fill the list
+async function fetchNews(channel: string): Promise<Video[]> {
+    const channels = await youtube(`channels?part=contentDetails&${parse(channel).query}`);
+    const uploads = channels.items[0].contentDetails.relatedPlaylists.uploads;
+    const playlist = await youtube(`playlistItems?part=contentDetails&maxResults=50&playlistId=${uploads}`);
+    const ids = playlist.items.map((item: any) => item.contentDetails.videoId).join(',');
+    const details = await youtube(`videos?part=snippet&id=${ids}`);
+    return details.items
+        .filter((v: any) => /news/i.test(`${v.snippet.title}\n${v.snippet.description}`))
+        .map((v: any) => ({
+            id: v.id,
+            title: v.snippet.title,
+            published: v.snippet.publishedAt,
+            thumbnail: v.snippet.thumbnails.medium.url
+        }))
+        .sort((a: Video, b: Video) => b.published.localeCompare(a.published));
 }
 
-// Visitors get the saved list at once while a stale one refreshes behind them, and only wait when
-// nothing is saved yet, which includes right after editors switch channel so old videos never linger
-export async function latestVideos(input: string, count: number) {
+// One shared request per channel every 15 minutes, so visitors arriving together never double the calls,
+// and a failed refresh falls back to that channel's last list while a new channel starts empty
+let cache: { channel: string; at: number; videos: Promise<Video[]> } | null = null;
+
+export async function latestVideos(channel: string, count: number): Promise<Video[]> {
     if (!env.YOUTUBE_API_KEY) return [];
-    if (input !== channel) {
-        channel = input;
-        videos = [];
-        checkedAt = 0;
-        refreshing = null;
+    if (!cache || cache.channel !== channel || Date.now() - cache.at > TTL) {
+        const previous = cache?.channel === channel ? cache.videos : Promise.resolve([]);
+        cache = { channel, at: Date.now(), videos: fetchNews(channel).catch(() => previous) };
     }
-    if (Date.now() - checkedAt > TTL && !refreshing) {
-        const run: Promise<void> = refresh(input).finally(() => {
-            if (refreshing === run) refreshing = null;
-        });
-        refreshing = run;
-    }
-    if (!videos.length && refreshing) await refreshing;
-    return videos.slice(0, count);
+    return (await cache.videos).slice(0, count);
 }
