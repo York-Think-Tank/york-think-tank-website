@@ -243,7 +243,7 @@
                             type="button"
                             onclick={() => jumpTo(kind.id)}
                             disabled={!kind.count}
-                            class="px-2 sm:px-5 md:px-8 text-center md:text-left {kind.count
+                            class="flex flex-col px-2 sm:px-5 md:px-8 text-center md:text-left {kind.count
                                 ? 'cursor-pointer group'
                                 : 'opacity-40 cursor-default'}"
                         >
