@@ -5,7 +5,7 @@ services:
       context: ./content-management-system
       dockerfile: Dockerfile
     image: strapi:latest
-    restart: unless-stopped
+    restart: "no"
     env_file: .env
     environment:
       DATABASE_HOST: strapiDB
@@ -26,7 +26,7 @@ services:
 
   strapiDB:
     container_name: strapiDB
-    restart: unless-stopped
+    restart: "no"
     image: postgres:18.4-alpine3.23
     environment:
       POSTGRES_USER: ${DATABASE_USERNAME}
